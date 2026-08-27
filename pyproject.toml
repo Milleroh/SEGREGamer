@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "segregamer"
+version = "1.0.0"
+description = "SEGREGamer: interpretable machine-learning model predicting DNA/RNA core-shell vs single-phase condensate formation from sequence"
+readme = "README.md"
+requires-python = ">=3.14"
+
+# Python dependencies are kept in requirements.txt so the version pins stay
+# in one place; install them with `pip install -r requirements.txt`.
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["model_project*"]

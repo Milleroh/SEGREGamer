@@ -4,6 +4,9 @@
 模型名称：`Physics + C_markov RF`  
 模型标识：`physics_markov_rf`
 
+> 说明：文档引用的 `outputs/**` 文件为本地运行管线后生成的中间产物，未随本提交包提供；本包实际交付的数据见 `model_project/data/`，图件见 `model_project/viz/`。
+
+
 ## 1. 总体目标
 
 本项目希望建立一个从 DNA 序列出发、预测 DNA/RNA 相行为的可解释模型，并进一步将模型用于盲序列搜索：
@@ -44,7 +47,7 @@ P(core-shell) = RandomForest(X)
 
 训练文件：
 
-[sequences_data_fig1_fig4b.csv](/Users/ou/Documents/Guo/model_project/data/sequences_data_fig1_fig4b.csv)
+[sequences_data_fig1_fig4b.csv](data/sequences_data_fig1_fig4b.csv)
 
 只保留非沉淀样本：
 
@@ -62,7 +65,7 @@ P(core-shell) = RandomForest(X)
 
 外部文件：
 
-[sequences_data_fig4c.csv](/Users/ou/Documents/Guo/model_project/data/sequences_data_fig4c.csv)
+[sequences_data_fig4c.csv](data/sequences_data_fig4c.csv)
 
 Seg1-Seg6 不参与训练、特征定义、参数选择、阈值选择、模型比较或候选排序。只有在训练集模型和所有参数冻结后，才对它们进行一次评分。
 
@@ -70,7 +73,7 @@ Seg1-Seg6 不参与训练、特征定义、参数选择、阈值选择、模型�
 
 实现文件：
 
-[physics.py](/Users/ou/Documents/Guo/model_project/scripts/physics.py)
+[physics.py](scripts/physics.py)
 
 ### 3.1 Δε：PLL-RNA/DNA 作用差异
 
@@ -173,7 +176,7 @@ DNA 只有 A、C、G、T，因此共有 `4 × 4 × 4 = 64` 种三联体状态。
 
 实现文件：
 
-[markov.py](/Users/ou/Documents/Guo/model_project/scripts/markov.py)
+[markov.py](scripts/markov.py)
 
 ### 4.3 类别条件概率
 
@@ -273,7 +276,7 @@ n_jobs = -1
 
 实现和验证流程：
 
-[pipeline.py](/Users/ou/Documents/Guo/model_project/scripts/pipeline.py)
+[pipeline.py](scripts/pipeline.py)
 
 ## 6. 防止数据泄露的验证流程
 
@@ -311,7 +314,7 @@ n_jobs = -1
 
 结果文件：
 
-[model_comparison.csv](/Users/ou/Documents/Guo/model_project/outputs/model_comparison.csv)
+`outputs/model_comparison.csv`
 
 序列家族分组 CV 结果：
 
@@ -340,7 +343,7 @@ ROC-AUC：           0.8647 → 0.8669
 
 结果文件：
 
-[seg1_seg6_predictions.csv](/Users/ou/Documents/Guo/model_project/outputs/seg1_seg6_predictions.csv)
+`outputs/seg1_seg6_predictions.csv`
 
 模型在 86 条训练序列上全量拟合、参数冻结后评分：
 
@@ -396,14 +399,14 @@ P(core-shell) = 0.488
 
 ## 10. 可复现文件
 
-- [physics.py](/Users/ou/Documents/Guo/model_project/scripts/physics.py)：序列标准化、`Δε`、`Δstack`、`stack_mean`；
-- [markov.py](/Users/ou/Documents/Guo/model_project/scripts/markov.py)：二阶 Markov Context；
-- [pipeline.py](/Users/ou/Documents/Guo/model_project/scripts/pipeline.py)：CV、RF 训练和冻结预测；
-- [data.py](/Users/ou/Documents/Guo/model_project/scripts/data.py)：数据读取和序列家族分组；
-- [model_comparison.csv](/Users/ou/Documents/Guo/model_project/outputs/model_comparison.csv)：模型比较；
-- [seg1_seg6_predictions.csv](/Users/ou/Documents/Guo/model_project/outputs/seg1_seg6_predictions.csv)：外部冻结评分；
-- [markov_trimer_scores.csv](/Users/ou/Documents/Guo/model_project/outputs/markov_trimer_scores.csv)：64 种三联体 Context 统计；
-- [physics_markov_rf_schematic.svg](/Users/ou/Documents/Guo/model_project/outputs/physics_markov_rf_schematic.svg)：模型示意图。
+- [physics.py](scripts/physics.py)：序列标准化、`Δε`、`Δstack`、`stack_mean`；
+- [markov.py](scripts/markov.py)：二阶 Markov Context；
+- [pipeline.py](scripts/pipeline.py)：CV、RF 训练和冻结预测；
+- [data.py](scripts/data.py)：数据读取和序列家族分组；
+- `outputs/model_comparison.csv`：模型比较；
+- `outputs/seg1_seg6_predictions.csv`：外部冻结评分；
+- `outputs/markov_trimer_scores.csv`：64 种三联体 Context 统计；
+- `outputs/physics_markov_rf_schematic.svg`：模型示意图。
 
 ## 11. 当前结论与限制
 

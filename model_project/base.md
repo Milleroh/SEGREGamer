@@ -9,6 +9,8 @@
 
 ---
 
+> 说明：文中列出的 `outputs/**` 文件为本地运行管线后生成的中间产物，未随本提交包提供；本包实际交付的数据与图件分别在 `data/` 与 `viz/`。
+
 ## 1. 研究目标与证据边界
 
 ### 1.1 总体目标
@@ -2549,7 +2551,7 @@ scripts/select_external_sequences.py
 运行方式为：
 
 ```bash
-PYTHONPATH=/Users/ou/Documents/Guo/model_project \
+PYTHONPATH=model_project \
 python3 -m scripts.select_external_sequences \
   --selection-strategy three_mechanistic_clues
 ```

@@ -45,6 +45,16 @@ python -m pip install -r requirements.txt
 Typical installation time is 5-15 minutes on a normal desktop with an internet
 connection, depending mostly on the PyTorch wheel download.
 
+There is also a minimal `pyproject.toml` so the package itself can be installed
+in editable mode:
+
+```bash
+python -m pip install -e .
+```
+
+This only installs the `model_project` package shell; the Python dependencies
+still come from `requirements.txt` above.
+
 ## Demo
 
 The demonstration uses the real held-out Seg1-Seg6 dataset in
@@ -80,16 +90,37 @@ inventory are in `model_project/base.md`.
 
 ```bash
 PYTHONPATH=model_project python3 -m pytest model_project/tests -q
+```
 
+A root `conftest.py` adds `model_project` to the import path, so the tests also
+run without `PYTHONPATH`:
+
+```bash
+python3 -m pytest model_project/tests -q
+```
+
+The full training and bootstrap workflow takes substantially longer than the
+demo and is intended for a multi-core workstation:
+
+```bash
 PYTHONPATH=model_project python3 -m model_project.scripts.train_context \
   --repeats 5 --bootstrap 2000
 ```
 
-The full training and bootstrap workflow takes substantially longer than the
-demo and is intended for a multi-core workstation. The supplied frozen artifacts
-allow reviewers to run inference without retraining.
+The supplied frozen artifacts allow reviewers to run inference without
+retraining. At package preparation, all 73 automated tests passed.
 
-At package preparation, all 73 automated tests passed.
+## Notes for reviewers
+
+- The `outputs/**` files referenced in `model_project/base.md` and
+  `model_project/physics_markov_model.md` are intermediate products produced by
+  running the pipeline locally and are not shipped with this package. Everything
+  needed to run the demo, the frozen predictor, and the automated tests is under
+  `model_project/data/`, `model_project/viz/`, and `model_project/artifacts/`.
+- The environment is pinned to the author's tested versions (Python 3.14.6, with
+  exact pins in `requirements.txt`). The demo, frozen-inference, and prediction
+  paths are CPU-only; a GPU is only useful for longer exploratory
+  neural-network training.
 
 ## License and code availability
 
