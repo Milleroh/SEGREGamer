@@ -1,0 +1,1 @@
+"""Canonical SEGREGamer prediction package."""

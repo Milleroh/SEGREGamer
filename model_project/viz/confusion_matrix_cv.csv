@@ -1,0 +1,2 @@
+TP,FP,FN,TN,Accuracy,Precision,Recall,F1,Specificity
+46,8,7,37,84.7%,85.2%,86.8%,86.0%,82.2%

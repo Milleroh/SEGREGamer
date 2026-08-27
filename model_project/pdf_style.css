@@ -1,0 +1,137 @@
+@page {
+  size: A4;
+  margin: 18mm 17mm 19mm 17mm;
+
+  @bottom-center {
+    content: counter(page);
+    color: #667085;
+    font-size: 9pt;
+  }
+}
+
+html {
+  color: #17212b;
+  font-family: "Hiragino Sans GB", "Heiti SC", "Arial Unicode MS", sans-serif;
+  font-size: 10.2pt;
+  line-height: 1.58;
+}
+
+body {
+  margin: 0;
+}
+
+h1,
+h2,
+h3 {
+  color: #183153;
+  font-weight: 600;
+  page-break-after: avoid;
+}
+
+h1 {
+  border-bottom: 2px solid #2f6b7c;
+  font-size: 21pt;
+  margin: 0 0 12pt;
+  padding-bottom: 8pt;
+}
+
+h2 {
+  border-bottom: 1px solid #b8c7cf;
+  font-size: 15pt;
+  margin: 20pt 0 8pt;
+  padding-bottom: 4pt;
+}
+
+h3 {
+  font-size: 12pt;
+  margin: 14pt 0 6pt;
+}
+
+p,
+li {
+  orphans: 3;
+  widows: 3;
+}
+
+blockquote {
+  background: #eef4f5;
+  border-left: 4px solid #2f6b7c;
+  color: #344054;
+  margin: 10pt 0;
+  padding: 7pt 10pt;
+}
+
+code {
+  background: #f2f4f7;
+  border-radius: 3px;
+  font-family: "SFMono-Regular", Menlo, monospace;
+  font-size: 0.91em;
+  overflow-wrap: anywhere;
+  padding: 1px 3px;
+}
+
+pre {
+  background: #f5f7f8;
+  border: 1px solid #d5dde2;
+  border-radius: 4px;
+  line-height: 1.42;
+  overflow-wrap: anywhere;
+  padding: 8pt 10pt;
+  white-space: pre-wrap;
+}
+
+pre code {
+  background: transparent;
+  padding: 0;
+}
+
+table {
+  border-collapse: collapse;
+  font-size: 8.4pt;
+  margin: 9pt 0 13pt;
+  page-break-inside: auto;
+  table-layout: auto;
+  width: 100%;
+}
+
+thead {
+  display: table-header-group;
+}
+
+tr {
+  page-break-inside: avoid;
+}
+
+th {
+  background: #dce9ed;
+  color: #183153;
+  font-weight: 600;
+}
+
+th,
+td {
+  border: 1px solid #b8c7cf;
+  padding: 4.5pt 5pt;
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+tbody tr:nth-child(even) {
+  background: #f8fafb;
+}
+
+hr {
+  border: 0;
+  border-top: 1px solid #cbd5db;
+  margin: 18pt 0;
+}
+
+a {
+  color: #1f5f73;
+  text-decoration: none;
+}
+
+.math {
+  font-family: "STIX Two Math", "Times New Roman", serif;
+}
