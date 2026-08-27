@@ -371,33 +371,7 @@ P(core-shell) = 0.488
 
 这说明模型没有使用“总作用力越强，就一定是核壳”的简单规则，而是允许“物理作用较强但局部 Context 不支持核壳”的序列被判为单相。
 
-## 9. 盲序列搜索中的角色
-
-模型冻结后，可在由训练数据长度分布确定的 `4^N` 搜索空间中生成候选序列。由于不能完全枚举，可使用随机采样、Monte Carlo 或遗传算法：
-
-```text
-生成候选序列
-    ↓
-计算 Δε、Δstack、stack_mean
-    ↓
-用训练集建立的 Markov 表计算 C_markov
-    ↓
-四特征输入 RF
-    ↓
-按 P(core-shell) 和不确定性筛选
-    ↓
-聚类并保留代表性候选
-```
-
-建议至少保留三类候选：
-
-1. 高物理作用且 `C_markov` 正向的核壳候选；
-2. 低物理作用且 `C_markov` 负向的单相对照；
-3. 高物理作用但 `C_markov` 中性或负向的边界候选。
-
-这样验证的是物理强度、局部排列及其组合，而不是单纯验证某个 motif。
-
-## 10. 可复现文件
+## 9. 可复现文件
 
 - [physics.py](scripts/physics.py)：序列标准化、`Δε`、`Δstack`、`stack_mean`；
 - [markov.py](scripts/markov.py)：二阶 Markov Context；
@@ -408,7 +382,7 @@ P(core-shell) = 0.488
 - `outputs/markov_trimer_scores.csv`：64 种三联体 Context 统计；
 - `outputs/physics_markov_rf_schematic.svg`：模型示意图。
 
-## 11. 当前结论与限制
+## 10. 当前结论与限制
 
 可用于论文或汇报的核心表述：
 
@@ -421,4 +395,3 @@ P(core-shell) = 0.488
 - 当前结果支持 GAA-like 局部作用码“可以自然出现”，但不证明 GAA 是普适且充分的核壳决定因素；
 - 当前结果支持局部排列具有补充信息，但没有单独证明 A-rich linker 的最优长度；
 - Seg1-Seg6 的 `6/6` 是冻结后的外部验证结果，不能反过来用于选择特征、阈值或 RF 参数。
-

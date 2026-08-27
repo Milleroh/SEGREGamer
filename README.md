@@ -9,7 +9,7 @@ multiphase condensate.
 ## Contents
 
 - `model_project/scripts/`: source code for feature calculation, model fitting,
-  frozen-model prediction, candidate analysis, and plotting.
+  frozen-model prediction, and plotting.
 - `model_project/data/`: training data, the six-sequence Seg1-Seg6 demonstration
   dataset, and PMF source data.
 - `model_project/artifacts/model_bundle.pkl` and `context_cnns.pt`: frozen
@@ -64,6 +64,9 @@ The command writes one row per sequence with its experimental label,
 uncertainty. Expected runtime is under one minute on a normal desktop; the
 frozen model is loaded once and then used for all six sequences.
 
+For the supplied Fig. 4c dataset, the frozen-model calls agree with all six
+provided experimental labels (`6/6`).
+
 ## Using the predictor on new sequences
 
 ```bash
@@ -76,26 +79,11 @@ The predictor accepts a DNA or RNA sequence. RNA `U` bases are normalized to
 0.50 threshold, the three physics features, the second-order Markov context
 score, and model uncertainty.
 
-## Candidate-panel selection
-
-The supplied external table contains eight training-disjoint candidate
-sequences. The selector normalizes DNA/RNA input, uses only the `Sequence`
-column, and rejects any sequence already present in the frozen training set.
-
-```bash
-python -m model_project.scripts.select_external_sequences \
-  --selection-strategy three_mechanistic_clues
-```
-
-This writes a selected panel, a screening table, and an audit report under
-`model_project/outputs/`. The three-mechanistic-clues strategy is the default
-and selects two disjoint endpoints for each frozen Markov-RF feature axis.
-
 ## Reproducing the analysis
 
 The main workflow is implemented in `model_project/scripts/pipeline.py` and
-`model_project/scripts/train_context.py`. The project description and command
-inventory are in `model_project/base.md`.
+`model_project/scripts/train_context.py`. A concise model description is in
+`model_project/physics_markov_model.md`.
 
 ```bash
 python -m pytest model_project/tests -q
@@ -110,15 +98,15 @@ python -m model_project.scripts.train_context \
 ```
 
 The supplied frozen artifacts allow reviewers to run inference without
-retraining. At package preparation, all 78 automated tests passed.
+retraining.
 
 ## Notes for reviewers
 
-- The `outputs/**` files referenced in `model_project/base.md` and
-  `model_project/physics_markov_model.md` are intermediate products produced by
-  running the pipeline locally and are not shipped with this package. Everything
-  needed to run the demo, the frozen predictor, and the automated tests is under
-  `model_project/data/`, `model_project/viz/`, and `model_project/artifacts/`.
+- The `outputs/**` files referenced in `model_project/physics_markov_model.md`
+  are intermediate products produced by running the pipeline locally and are
+  not shipped with this package. Everything needed to run the demo, the frozen
+  predictor, and the automated tests is under `model_project/data/`,
+  `model_project/viz/`, and `model_project/artifacts/`.
 - The environment is pinned to the author's tested versions (Python 3.14.6, with
   exact pins in `requirements.txt`). The demo, frozen-inference, and prediction
   paths are CPU-only; a GPU is only useful for longer exploratory
@@ -131,4 +119,4 @@ full terms. The public source repository is
 https://github.com/Milleroh/SEGREGamer.
 
 The manuscript and Supplementary Information, Section 1 describe the model
-inputs, evaluation design, model selection, and candidate-screening workflow.
+inputs, evaluation design, and model selection.
