@@ -10,6 +10,7 @@ import pandas as pd
 
 from .data import TRIMERS, load_seg_data, load_training_data, trimer_frequency
 from .pipeline import OUTPUT_DIR, load_bundle, predict_with_bundle
+from .physics import normalize_sequence
 
 
 BASES = np.asarray(list("ACGT"))
@@ -35,7 +36,8 @@ def longest_run(sequence: str) -> int:
 def trimer_matrix(sequences: list[str]) -> np.ndarray:
     lookup = {trimer: index for index, trimer in enumerate(TRIMERS)}
     output = np.zeros((len(sequences), len(TRIMERS)), dtype=np.float32)
-    for row, sequence in enumerate(sequences):
+    for row, raw_sequence in enumerate(sequences):
+        sequence = normalize_sequence(raw_sequence)
         for index in range(len(sequence) - 2):
             output[row, lookup[sequence[index : index + 3]]] += 1.0
     norms = np.linalg.norm(output, axis=1, keepdims=True)
@@ -48,8 +50,9 @@ def score_batch(
     training_trimers: np.ndarray,
     source: str,
 ) -> pd.DataFrame:
-    scored = predict_with_bundle(bundle, sequences)
-    candidate_trimers = trimer_matrix(sequences)
+    normalized_sequences = [normalize_sequence(sequence) for sequence in sequences]
+    scored = predict_with_bundle(bundle, normalized_sequences)
+    candidate_trimers = trimer_matrix(normalized_sequences)
     nearest_similarity = np.max(candidate_trimers @ training_trimers.T, axis=1)
     feature_min = np.asarray(bundle["feature_min"])
     feature_max = np.asarray(bundle["feature_max"])
@@ -59,7 +62,9 @@ def score_batch(
         & (physics <= feature_max + 0.05 * np.maximum(np.abs(feature_max), 1.0)),
         axis=1,
     )
-    max_runs = np.asarray([longest_run(sequence) for sequence in sequences])
+    max_runs = np.asarray(
+        [longest_run(sequence) for sequence in normalized_sequences]
+    )
     acceptable = in_distribution & (max_runs <= 4)
     novelty = 1.0 - nearest_similarity
     context_term = np.tanh(scored["C_ctx"].to_numpy() / 2.0)

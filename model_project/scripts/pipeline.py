@@ -62,6 +62,20 @@ MODEL_NAMES = (
 )
 
 
+class _BundleUnpickler(pickle.Unpickler):
+    """Load artifacts serialized before the package module path was standardized."""
+
+    def find_class(self, module: str, name: str) -> object:
+        if module == "scripts" or module.startswith("scripts."):
+            legacy_module = module
+            module = f"model_project.{module}"
+            try:
+                return super().find_class(module, name)
+            except ModuleNotFoundError:
+                return super().find_class(legacy_module, name)
+        return super().find_class(module, name)
+
+
 def make_rf() -> RandomForestClassifier:
     return RandomForestClassifier(
         n_estimators=300,
@@ -677,7 +691,7 @@ def save_bundle(bundle: dict[str, object]) -> None:
 
 def load_bundle() -> dict[str, object]:
     with (ARTIFACT_DIR / "model_bundle.pkl").open("rb") as handle:
-        bundle = pickle.load(handle)
+        bundle = _BundleUnpickler(handle).load()
     states = torch.load(ARTIFACT_DIR / "context_cnns.pt", weights_only=True)
     models = []
     for state in states:

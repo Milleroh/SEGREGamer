@@ -40,20 +40,14 @@ python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
+python -m pip install -e .
 ```
 
 Typical installation time is 5-15 minutes on a normal desktop with an internet
 connection, depending mostly on the PyTorch wheel download.
 
-There is also a minimal `pyproject.toml` so the package itself can be installed
-in editable mode:
-
-```bash
-python -m pip install -e .
-```
-
-This only installs the `model_project` package shell; the Python dependencies
-still come from `requirements.txt` above.
+The editable installation exposes the `model_project` package, so the commands
+below work without setting `PYTHONPATH`.
 
 ## Demo
 
@@ -61,7 +55,7 @@ The demonstration uses the real held-out Seg1-Seg6 dataset in
 `model_project/data/sequences_data_fig4c.csv`.
 
 ```bash
-PYTHONPATH=model_project python3 -m model_project.scripts.run_demo \
+python -m model_project.scripts.run_demo \
   --output demo_predictions.csv
 ```
 
@@ -73,7 +67,7 @@ frozen model is loaded once and then used for all six sequences.
 ## Using the predictor on new sequences
 
 ```bash
-PYTHONPATH=model_project python3 -m model_project.scripts.predict \
+python -m model_project.scripts.predict \
   GAGAACGGAAAGTAGTAGAATAC
 ```
 
@@ -82,6 +76,21 @@ The predictor accepts a DNA or RNA sequence. RNA `U` bases are normalized to
 0.50 threshold, the three physics features, the second-order Markov context
 score, and model uncertainty.
 
+## Candidate-panel selection
+
+The supplied external table contains eight training-disjoint candidate
+sequences. The selector normalizes DNA/RNA input, uses only the `Sequence`
+column, and rejects any sequence already present in the frozen training set.
+
+```bash
+python -m model_project.scripts.select_external_sequences \
+  --selection-strategy three_mechanistic_clues
+```
+
+This writes a selected panel, a screening table, and an audit report under
+`model_project/outputs/`. The three-mechanistic-clues strategy is the default
+and selects two disjoint endpoints for each frozen Markov-RF feature axis.
+
 ## Reproducing the analysis
 
 The main workflow is implemented in `model_project/scripts/pipeline.py` and
@@ -89,26 +98,19 @@ The main workflow is implemented in `model_project/scripts/pipeline.py` and
 inventory are in `model_project/base.md`.
 
 ```bash
-PYTHONPATH=model_project python3 -m pytest model_project/tests -q
-```
-
-A root `conftest.py` adds `model_project` to the import path, so the tests also
-run without `PYTHONPATH`:
-
-```bash
-python3 -m pytest model_project/tests -q
+python -m pytest model_project/tests -q
 ```
 
 The full training and bootstrap workflow takes substantially longer than the
 demo and is intended for a multi-core workstation:
 
 ```bash
-PYTHONPATH=model_project python3 -m model_project.scripts.train_context \
+python -m model_project.scripts.train_context \
   --repeats 5 --bootstrap 2000
 ```
 
 The supplied frozen artifacts allow reviewers to run inference without
-retraining. At package preparation, all 73 automated tests passed.
+retraining. At package preparation, all 78 automated tests passed.
 
 ## Notes for reviewers
 

@@ -1,5 +1,7 @@
 import unittest
+from tempfile import TemporaryDirectory
 from pathlib import Path
+from unittest.mock import patch
 
 import pandas as pd
 
@@ -7,6 +9,7 @@ from scripts.pipeline import load_bundle
 from scripts.select_external_sequences import (
     _read_external,
     score_external_table,
+    parse_args,
     select_sequences,
     select_three_mechanistic_clues_panel,
 )
@@ -55,6 +58,54 @@ class ExternalSequenceSelectionTests(unittest.TestCase):
         selected, _ = select_sequences(self._frame(), include_negative_control=True)
         self.assertEqual(selected.iloc[-1]["Sequence"], "ACGT" * 10)
         self.assertEqual(selected.iloc[-1]["selection_role"], "negative_control")
+
+    def test_external_reader_normalizes_rna_and_rejects_normalized_duplicates(self) -> None:
+        rna_sequence = "GAGAACGGAAAGUAGUAGAAUAC"
+        dna_sequence = "GAGAACGGAAAGTAGTAGAATAC"
+        with TemporaryDirectory() as temporary_directory:
+            path = Path(temporary_directory) / "external.csv"
+            pd.DataFrame({"Sequence": [rna_sequence]}).to_csv(path, index=False)
+            normalized = _read_external(path)
+            self.assertEqual(normalized.loc[0, "Sequence"], dna_sequence)
+
+            pd.DataFrame({"Sequence": [rna_sequence, dna_sequence]}).to_csv(
+                path, index=False
+            )
+            with self.assertRaisesRegex(ValueError, "duplicated normalized"):
+                _read_external(path)
+
+    def test_external_scoring_accepts_rna_sequence(self) -> None:
+        bundle = load_bundle()
+        scored = score_external_table(
+            pd.DataFrame(
+                {
+                    "sequence_index": [1],
+                    "Sequence": ["GAGAACGGAAAGUAGUAGAAUAC"],
+                }
+            ),
+            bundle,
+        )
+        self.assertEqual(scored.loc[0, "Sequence"], "GAGAACGGAAAGTAGTAGAATAC")
+
+    def test_external_scoring_rejects_training_overlap(self) -> None:
+        bundle = load_bundle()
+        with self.assertRaisesRegex(ValueError, "frozen training set"):
+            score_external_table(
+                pd.DataFrame(
+                    {
+                        "sequence_index": [1],
+                        "Sequence": [bundle["training_sequences"][0]],
+                    }
+                ),
+                bundle,
+            )
+
+    def test_default_strategy_is_three_mechanistic_clues(self) -> None:
+        with patch("sys.argv", ["select_external_sequences"]):
+            self.assertEqual(
+                parse_args().selection_strategy,
+                "three_mechanistic_clues",
+            )
 
     def test_three_mechanistic_clues_returns_two_disjoint_sequences_per_clue(self) -> None:
         project_dir = Path(__file__).resolve().parents[1]

@@ -2551,12 +2551,11 @@ scripts/select_external_sequences.py
 运行方式为：
 
 ```bash
-PYTHONPATH=model_project \
-python3 -m scripts.select_external_sequences \
+python3 -m model_project.scripts.select_external_sequences \
   --selection-strategy three_mechanistic_clues
 ```
 
-选择阶段只读取 `Sequence`。所有序列首先经过冻结 `physics_markov_rf` 评分以及序列可接受性、训练物理分布和最长同碱基跑段不超过 4 的硬约束。训练集 IQR 用于统一四个 RF 特征的量纲：
+选择阶段只读取 `Sequence`：DNA/RNA 先规范化为统一的 DNA 字母表，随后拒绝与冻结训练集重复的序列。所有保留下来的外部序列经过冻结 `physics_markov_rf` 评分以及序列可接受性、训练物理分布和最长同碱基跑段不超过 4 的硬约束。训练集 IQR 用于统一四个 RF 特征的量纲：
 
 | 特征 | RF importance | 训练集 IQR |
 |---|---:|---:|
@@ -2583,13 +2582,15 @@ pair_utility = target_contrast_in_IQR / (1 + background_mismatch)
 
 ### 24.4 当前选出的三对
 
+随软件包提供的清理版外部表包含 8 条与训练集不重合的序列。下表由该输入、随包冻结 artifact 和上述命令重新生成；它不使用实验标签。
+
 | 机制线索 | 序列索引 | 目标端点 | 目标跨度 / IQR | 背景失配 | 最大控制差异 / IQR | 配对效用 |
 |---|---|---|---:|---:|---:|---:|
-| 异型相互作用 | 9, 6 | `delta_eps`: 7.769 -> 10.519 | 1.008 | 0.095 | 0.120 | 0.921 |
-| 同型堆叠 | 7, 4 | `-delta_stack`: 7.880 -> 12.800 | 0.623 | 0.388 | 0.775 | 0.449 |
-| 二阶上下文 | 3, 10 | `C_markov`: -0.454 -> 0.162 | 0.890 | 0.568 | 0.586 | 0.567 |
+| 异型相互作用 | 3, 6 | `delta_eps`: 7.491 -> 10.519 | 1.110 | 0.538 | 0.763 | 0.722 |
+| 同型堆叠 | 7, 8 | `-delta_stack`: 9.840 -> 12.665 | 0.358 | 0.267 | 0.399 | 0.282 |
+| 二阶上下文 | 4, 5 | `C_markov`: -0.235 -> 0.227 | 0.668 | 0.141 | 0.206 | 0.585 |
 
-完整的序列、逐对控制变量差异和逐行理由保存于：
+完整的序列、逐对控制变量差异和逐行理由由命令生成于：
 
 ```text
 outputs/selected_external_sequences_three_mechanistic_clues.csv
@@ -2597,9 +2598,11 @@ outputs/external_sequence_screening_three_mechanistic_clues.csv
 outputs/selected_external_sequences_three_mechanistic_clues.md
 ```
 
+为保持审稿包紧凑，这些可再生输出不随包提供；其内容由随包输入和冻结模型完全确定。
+
 ### 24.5 冻结后标签审计
 
-只有在六条序列及其配对完全冻结后，才重新读取实验二分类标签进行事后审计。当前六条在 0.50 阈值下为 6/6 正确；这一结果没有进入配对效用、阈值或序列选择。逐行审计保存于：
+只有在六条序列及其配对完全冻结后，才重新读取实验二分类标签进行事后审计。清理版面板在 0.50 阈值下为 5/6 正确；`hTERC_M2_mut` 的冻结预测为 single-phase（`P(core-shell)=0.392`），其余五条与标签一致。这一结果没有进入配对效用、阈值或序列选择，且不应表述为模型选择或泛化性能。
 
 ```text
 outputs/selected_external_sequences_three_mechanistic_clues_posthoc_label_audit.csv

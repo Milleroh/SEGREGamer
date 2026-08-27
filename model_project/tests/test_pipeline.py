@@ -1,6 +1,10 @@
 from __future__ import annotations
 
+import os
+import subprocess
+import sys
 import unittest
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -132,6 +136,26 @@ class SplitTests(unittest.TestCase):
         self.assertTrue(np.isfinite(descriptor.detach().numpy()).all())
 
 class FrozenPredictionTests(unittest.TestCase):
+    def test_package_module_entrypoint_loads_legacy_bundle_without_pythonpath(self) -> None:
+        package_root = Path(__file__).resolve().parents[2]
+        environment = os.environ.copy()
+        environment.pop("PYTHONPATH", None)
+        result = subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "model_project.scripts.predict",
+                "GAGAACGGAAAGTAGTAGAATAC",
+            ],
+            cwd=package_root,
+            env=environment,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(result.returncode, 0, msg=result.stderr)
+        self.assertIn("Selected model: physics_markov_rf", result.stdout)
+
     def test_artifact_load_and_seg_prediction_interface(self) -> None:
         bundle = load_bundle()
         seg = load_seg_data()

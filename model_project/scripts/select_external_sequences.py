@@ -26,7 +26,7 @@ from sklearn.preprocessing import StandardScaler
 from .data import load_phase_data, trimer_frequency
 from .design_candidates import score_batch
 from .data import load_training_data
-from .physics import feature_matrix, grammar_features
+from .physics import feature_matrix, grammar_features, normalize_sequence
 from .pipeline import OUTPUT_DIR, load_bundle, predict_with_bundle
 from .search_representative_candidates import (
     _scale_values,
@@ -100,17 +100,26 @@ RF_CELL_ROLES = {
 }
 
 
+def _normalize_external_sequences(sequences: pd.Series) -> pd.Series:
+    """Normalize candidate inputs before identity or novelty checks."""
+    if sequences.isna().any():
+        raise ValueError("External table contains an empty sequence")
+    normalized = sequences.map(normalize_sequence)
+    if normalized.duplicated().any():
+        duplicates = normalized.loc[normalized.duplicated()].tolist()
+        raise ValueError(
+            "External table contains duplicated normalized sequences: "
+            f"{duplicates}"
+        )
+    return normalized
+
+
 def _read_external(path: str | Path) -> pd.DataFrame:
-    """Read only the sequence column and discard all row metadata."""
+    """Read only normalized sequences and discard all row metadata."""
     raw = pd.read_csv(path)
     if "Sequence" not in raw.columns:
         raise ValueError("External table must contain a Sequence column")
-    sequences = raw["Sequence"].astype(str).str.strip().str.upper()
-    if sequences.isin({"", "NAN", "NONE"}).any():
-        raise ValueError("External table contains an empty sequence")
-    if sequences.duplicated().any():
-        duplicates = sequences.loc[sequences.duplicated()].tolist()
-        raise ValueError(f"External table contains duplicated sequences: {duplicates}")
+    sequences = _normalize_external_sequences(raw["Sequence"])
     return pd.DataFrame(
         {
             "sequence_index": np.arange(1, len(sequences) + 1),
@@ -140,18 +149,32 @@ def _branch_consensus(scored: pd.DataFrame) -> pd.DataFrame:
 
 
 def score_external_table(frame: pd.DataFrame, bundle: dict[str, object] | None = None) -> pd.DataFrame:
-    """Score rows using only their nucleotide sequences."""
+    """Score normalized, training-disjoint rows using only their sequences."""
     bundle = bundle or load_bundle()
+    if "Sequence" not in frame.columns:
+        raise ValueError("External table must contain a Sequence column")
+    output = frame.reset_index(drop=True).copy()
+    output["Sequence"] = _normalize_external_sequences(output["Sequence"])
+    training_sequences = {
+        normalize_sequence(sequence) for sequence in bundle["training_sequences"]
+    }
+    overlap = output.loc[
+        output["Sequence"].isin(training_sequences), "Sequence"
+    ].tolist()
+    if overlap:
+        raise ValueError(
+            "External table contains sequences present in the frozen training set: "
+            + ", ".join(overlap)
+        )
     training_trimers = np.vstack(
         [trimer_frequency(sequence) for sequence in bundle["training_sequences"]]
     )
     scored = score_batch(
         bundle,
-        frame["Sequence"].tolist(),
+        output["Sequence"].tolist(),
         training_trimers,
         source="external_target_table",
     )
-    output = frame.reset_index(drop=True).copy()
     for column in scored.columns:
         if column != "Sequence":
             output[column] = scored[column].to_numpy()
@@ -1504,7 +1527,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--selection-strategy",
         choices=("probability", "rf_cells", "pss_pww", "three_mechanistic_clues"),
-        default="rf_cells",
+        default="three_mechanistic_clues",
         help="probability ranking, six-cell RF coverage, PSS/PWW panel, or three mechanistic clue pairs",
     )
     return parser.parse_args()
